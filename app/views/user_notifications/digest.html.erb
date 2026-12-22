@@ -1,0 +1,223 @@
+<%
+  # Fotógrafos Online — weekly digest, approved v4 layout.
+  # Rendered by UserNotifications#digest, so @counts, @popular_topics,
+  # @preheader_text and @unsubscribe_key are the native per-recipient values.
+  fz_counts = Array(@counts).first(3)
+  fz_topics = Array(@popular_topics).first(3)
+  fz_font   = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
+  fz_logo   = "https://forum.fotografos.online/uploads/default/original/3X/d/a/daa2cfe5c88bf56e6f7c8d651da138fafe96a180.png"
+
+  # Email-safe metric icons. Discourse's email formatter removes <svg> and
+  # img[src$=".svg"], and Discourse only ships heart/comment PNGs, so we use
+  # text glyphs (HTML entities) inside the rounded-square badge. They render in
+  # every client, including Outlook, with no external image dependency.
+  fz_icons = {
+    "new_topics"           => "&#9998;",  # pencil
+    "unread_notifications" => "&#9993;",  # envelope
+    "likes_received"       => "&#9829;",  # heart
+    "new_users"            => "&#9787;",  # person
+  }
+  fz_default_icon = "&#9679;"
+
+  fz_topic_url = ->(topic) { Discourse.base_url_no_prefix + topic.relative_url.to_s }
+  fz_plural = ->(n, one, many) { n.to_i == 1 ? one : many }
+-%>
+<span class="preheader" style="display:none!important;color:#f3f3f3;font-size:1px;line-height:1px;max-height:0;max-width:0;mso-hide:all!important;opacity:0;overflow:hidden;visibility:hidden"><%= @preheader_text %></span>
+<style>
+  @media only screen and (max-width: 620px) {
+    .fz-pad { padding-left: 18px !important; padding-right: 18px !important; }
+    .fz-thumb-cell { width: 112px !important; }
+    .fz-thumb { width: 112px !important; height: 84px !important; }
+    .fz-metric-number { font-size: 34px !important; }
+    .fz-btn { width: 240px !important; }
+  }
+</style>
+<table role="presentation" class="fz-digest" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background:#eef2f6;border-spacing:0;font-family:<%= fz_font %>;color:#0f172a;">
+  <tr>
+    <td align="center" style="padding:28px 12px 40px 12px;">
+      <!-- Outer Email Shell -->
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;border-spacing:0;">
+
+        <!-- 1. ROYAL BLUE HEADER WITH REAL FORUM LOGO -->
+        <tr>
+          <td class="fz-pad" style="background:#1d4ed8;padding:22px 32px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-spacing:0;">
+              <tr>
+                <td valign="middle" align="left" style="vertical-align:middle;text-align:left;">
+                  <a href="<%= Discourse.base_url %>" style="text-decoration:none;color:#ffffff;">
+                    <img class="site-logo" src="<%= fz_logo %>" alt="Fotógrafos Online" height="34" style="display:block;height:34px;width:auto;border:0;outline:0;" />
+                  </a>
+                </td>
+                <td valign="middle" align="right" style="vertical-align:middle;text-align:right;">
+                  <span style="display:inline-block;background:#4a72e0;color:#ffffff;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;letter-spacing:0.2px;font-family:<%= fz_font %>;">Resumo da Semana</span>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- 2. TWO-LINE WELCOME PARAGRAPH -->
+        <tr>
+          <td class="fz-pad" style="padding:26px 32px 18px 32px;">
+            <p style="margin:0;font-size:15.5px;line-height:1.58;color:#334155;font-family:<%= fz_font %>;">
+              Olá, fotógrafo! O <strong>Fotógrafos Online</strong> esteve super movimentado esta semana — veja os números abaixo e os 3 tópicos que mais bombaram por lá.
+            </p>
+          </td>
+        </tr>
+
+        <% if fz_counts.present? %>
+        <!-- 3. DYNAMIC METRICS (@counts, up to 3) -->
+        <tr>
+          <td class="fz-pad" style="padding:0 32px 26px 32px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background:#f8fafc;border:1px solid #dbeafe;border-radius:14px;border-spacing:0;">
+              <tr>
+                <% fz_counts.each_with_index do |count, i| %>
+                  <%
+                    icon = fz_icons[count[:id].to_s] || fz_default_icon
+                    last = i == fz_counts.size - 1
+                    col_w = (100.0 / fz_counts.size).round(2)
+                  %>
+                  <td width="<%= col_w %>%" align="center" valign="top" style="width:<%= col_w %>%;padding:22px 10px 20px 10px;text-align:center;vertical-align:top;<%= last ? "" : "border-right:1px solid #dbeafe;" %>">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto 10px auto;border-spacing:0;">
+                      <tr>
+                        <td width="36" height="36" align="center" valign="middle" style="width:36px;height:36px;background:#dbeafe;border-radius:10px;text-align:center;vertical-align:middle;font-size:18px;line-height:36px;color:#1d4ed8;">
+                          <span style="display:inline-block;font-size:18px;line-height:36px;color:#1d4ed8;font-family:<%= fz_font %>;"><%= raw icon %></span>
+                        </td>
+                      </tr>
+                    </table>
+                    <div class="fz-metric-number" style="font-size:44px;line-height:1;font-weight:800;color:#1d4ed8;letter-spacing:-1px;font-family:<%= fz_font %>;">
+                      <% if count[:href].present? %><a href="<%= count[:href] %>" style="color:#1d4ed8;text-decoration:none;"><%= count[:value] %></a><% else %><%= count[:value] %><% end %>
+                    </div>
+                    <div style="margin-top:8px;font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.6px;font-family:<%= fz_font %>;"><%= t(count[:label_key]) %></div>
+                  </td>
+                <% end %>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <% end %>
+
+        <!-- 4. TOP 3 TOPICS WITH 4:3 IMAGES -->
+        <tr>
+          <td class="fz-pad" style="padding:0 32px 6px 32px;">
+            <% if fz_topics.present? %>
+            <div style="font-size:12px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:0.9px;margin-bottom:14px;font-family:<%= fz_font %>;">
+              TOP 3 TÓPICOS PARA VOCÊ VER AGORA
+            </div>
+
+            <% fz_topics.each_with_index do |topic, i| %>
+              <%
+                t_url   = fz_topic_url.call(topic)
+                t_title = gsub_emoji_to_unicode(digest_topic_title(topic).to_s)
+                has_img = topic.image_url.present? && show_image_with_url(topic.image_url)
+                img_src = has_img ? url_for_email(topic.image_url) : nil
+                cat     = topic.category&.name
+                replies = [topic.posts_count.to_i - 1, 0].max
+                likes   = topic.like_count.to_i
+                views   = topic.views.to_i
+                last    = i == fz_topics.size - 1
+              %>
+              <table role="presentation" class="fz-topic" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin-bottom:<%= last ? "22px" : "14px" %>;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;border-spacing:0;">
+                <tr>
+                  <% if has_img %>
+                  <td class="fz-thumb-cell" width="160" valign="top" style="padding:0;line-height:0;width:160px;vertical-align:top;background:#f1f5f9;">
+                    <a href="<%= t_url %>" style="display:block;text-decoration:none;">
+                      <img class="fz-thumb" src="<%= img_src %>" alt="<%= t_title %>" width="160" height="120" style="display:block;width:160px;height:120px;object-fit:cover;border:0;outline:0;" />
+                    </a>
+                  </td>
+                  <% end %>
+                  <td valign="middle" style="padding:14px 16px;vertical-align:middle;text-align:left;font-family:<%= fz_font %>;">
+                    <div style="font-size:11px;font-weight:700;color:#2563eb;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:4px;">
+                      #<%= i + 1 %><% if cat.present? %> &middot; <%= cat %><% end %>
+                    </div>
+                    <div style="font-size:16px;line-height:1.3;font-weight:700;color:#0f172a;margin-bottom:8px;">
+                      <a href="<%= t_url %>" style="color:#0f172a;text-decoration:none;"><%= t_title %></a>
+                    </div>
+                    <div style="font-size:12.5px;color:#64748b;margin-bottom:6px;">
+                      <%= replies %> <%= fz_plural.call(replies, "resposta", "respostas") %> &middot; <%= likes %> <%= fz_plural.call(likes, "curtida", "curtidas") %> &middot; <%= views %> <%= fz_plural.call(views, "visualização", "visualizações") %>
+                    </div>
+                    <a href="<%= t_url %>" style="font-size:13px;font-weight:700;color:#1d4ed8;text-decoration:none;">Ver tópico &rarr;</a>
+                  </td>
+                </tr>
+              </table>
+            <% end %>
+            <% end %>
+
+            <!-- BLACK BUTTON — SAME SIZE AS FOTOZOOM CTA -->
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto 24px auto;border-spacing:0;">
+              <tr>
+                <td align="center" style="border-radius:999px;background:#0f172a;border:3px solid #0f172a;">
+                  <a class="fz-btn" href="<%= Discourse.base_url %>/latest" style="display:inline-block;width:300px;padding:14px 24px;font-size:16px;font-weight:800;color:#ffffff;text-decoration:none;border-radius:999px;text-align:center;font-family:<%= fz_font %>;">Ver todos os tópicos no Fórum &rarr;</a>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- Subtle Divider -->
+        <tr>
+          <td class="fz-pad" style="padding:0 32px;">
+            <div style="height:1px;line-height:1px;font-size:1px;background:#e2e8f0;">&nbsp;</div>
+          </td>
+        </tr>
+
+        <!-- 5. FOTOZOOM BLOCK -->
+        <tr>
+          <td class="fz-pad" style="padding:26px 32px 30px 32px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;border-spacing:0;">
+              <tr>
+                <td style="padding:0;line-height:0;background:#0a2578;">
+                  <a href="https://fotozoom.com.br/?utm_source=forum_fotografos&amp;utm_medium=email&amp;utm_campaign=digest&amp;utm_content=banner" style="display:block;text-decoration:none;">
+                    <img src="https://fotozoom.com.br/wp-content/uploads/2026/01/Cover.jpg" alt="FotoZoom — Venda Fotos e Vídeos Online" width="536" style="display:block;width:100%;max-width:536px;height:auto;border:0;outline:0;" />
+                  </a>
+                </td>
+              </tr>
+              <tr>
+                <td align="center" style="padding:24px 26px 28px 26px;text-align:center;font-family:<%= fz_font %>;">
+                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto 14px auto;border-spacing:0;">
+                    <tr>
+                      <td style="background:#fef9c3;border:1px solid #fde047;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:700;color:#854d0e;letter-spacing:0.3px;">
+                        +2.500 FOTÓGRAFOS JÁ ESTÃO VENDENDO LÁ
+                      </td>
+                    </tr>
+                  </table>
+                  <h2 style="margin:0 0 10px 0;font-size:22px;line-height:1.25;font-weight:800;color:#0f172a;font-family:<%= fz_font %>;">
+                    Comece a vender suas fotos online AGORA
+                  </h2>
+                  <p style="margin:0 0 20px 0;font-size:15px;line-height:1.55;color:#475569;font-family:<%= fz_font %>;">
+                    Publique seus ensaios e eventos em minutos, entregue galerias profissionais e transforme seus cliques em renda extra — com cadastro gratuito.
+                  </p>
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:0 0 24px 0;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;border-spacing:0;">
+                    <tr>
+                      <td width="33.3%" style="padding:12px 8px;text-align:center;font-size:13px;font-weight:600;color:#1e293b;border-right:1px solid #e2e8f0;">&#10003; Cadastro grátis</td>
+                      <td width="33.3%" style="padding:12px 8px;text-align:center;font-size:13px;font-weight:600;color:#1e293b;border-right:1px solid #e2e8f0;">&#10003; Galerias prontas</td>
+                      <td width="33.3%" style="padding:12px 8px;text-align:center;font-size:13px;font-weight:600;color:#1e293b;">&#10003; Saque direto</td>
+                    </tr>
+                  </table>
+                  <!-- FOTOZOOM CTA — EXACT BRAND COLORS & MATCHED SIZE -->
+                  <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;border-spacing:0;">
+                    <tr>
+                      <td align="center" style="border-radius:999px;background:#f8d63b;border:3px solid #e6a738;">
+                        <a class="fz-btn" href="https://fotozoom.com.br/?utm_source=forum_fotografos&amp;utm_medium=email&amp;utm_campaign=digest&amp;utm_content=cta" style="display:inline-block;width:300px;padding:14px 24px;font-size:16px;font-weight:800;color:#564827;text-decoration:none;border-radius:999px;text-align:center;font-family:<%= fz_font %>;">Cadastre-se Agora &rarr;</a>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <%= digest_custom_html("above_footer") %>
+
+        <!-- Native Discourse footer: unsubscribe + email preferences links -->
+        <tr>
+          <td class="fz-native-footer" style="padding:18px 32px 24px 32px;background:#f8fafc;border-top:1px solid #e2e8f0;text-align:center;font-size:12px;line-height:1.5;color:#94a3b8;font-family:<%= fz_font %>;">
+            <%= render partial: "user_notifications/digest/footer" %>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+<%= digest_custom_html("below_footer") %>
